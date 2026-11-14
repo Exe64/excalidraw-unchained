@@ -2,9 +2,10 @@
 plan:
   id: "9"
   name: 9-in-app-update.md
-  link: https://github.com/Exe64/excalidraw-unchained/blob/main/doc/roadmap/9-in-app-update.md
-status: active
+  link: https://github.com/Exe64/excalidraw-unchained/blob/main/doc/roadmap/done/9-in-app-update.md
+status: done
 date: 2026-11-01
+updated_at: 2026-11-14
 description: >
   Permettre à un admin de mettre à jour une instance depuis l'application, avec sauvegarde préalable et retour à l'image précédente en cas d'échec.
 
@@ -61,8 +62,8 @@ Un admin voit « Update x.y available », clique, et l'instance passe à cette v
 - [x] Étape 5 — Lot 3 : créer le service de mise à jour avec `pull`, remplacement du conteneur, contrôle de santé et retour à l'image précédente, derrière un profil Compose (L · reasoning → Opus)
 - [x] Étape 6 — Lot 3 : relier le bouton au service avec sauvegarde obligatoire, confirmation indiquant le nombre de personnes connectées et résultat conservé après le redémarrage (M · reasoning → Opus)
 - [x] Étape 7 — Lot 3 : afficher le bandeau de coupure et l'invitation à recharger, puis vérifier le sort des modifications non enregistrées (M · standard → Sonnet)
-- [x] 🧪 Tests — Rédiger et exécuter la procédure de test (local ; contrôle GHCR réel en attente, voir Validation)
-- [ ] ✅ Validation — Vérifier les résultats des tests et clôturer
+- [x] 🧪 Tests — Rédiger et exécuter la procédure de test (local, puis contrôle réel GHCR sur vps-ovh-apps)
+- [x] ✅ Validation — Vérifier les résultats des tests et clôturer
 
 ## Décisions techniques
 
@@ -147,9 +148,11 @@ echo "=== Read The Real Registry Anonymously ==="
 - Aucune requête tierce n'est émise quand l'option est désactivée.
 - Aucune modification enregistrée n'est perdue.
 
-### Contrôle restant, avant clôture
+### Contrôle réel sur GHCR (vps-ovh-apps)
 
-Passer de `v1.0.0` à la version suivante sur les images réelles de GHCR, depuis le bouton. Les deux tags sont publics et demandent l'accord de l'utilisateur.
+Instance `https://excalidraw.myhomerack.fr`, dans `/opt/apps/excalidraw-unchained` derrière Traefik (`web_network`, `myresolver`), avec le profil `updater`. Elle a été déployée en `1.0.0`, puis mise à jour vers `1.0.1` par les appels API du bouton : `PUT /api/admin/settings`, `GET` puis `POST /api/admin/update`. Le compose est ensuite repassé sur `:latest`.
+
+Sur un hôte en SELinux enforcing, le service `updater` a besoin de `security_opt: [label=disable]` pour accéder au socket Docker.
 
 ### Résultats joués et vérifiés
 
@@ -167,6 +170,11 @@ Passer de `v1.0.0` à la version suivante sur les images réelles de GHCR, depui
 | 2026-11-01 | Navigateur : coupure | Modification pendant la coupure enregistrée | 2 éléments enregistrés | PASS |
 | 2026-11-01 | Navigateur : échec | Cause affichée, version précédente de retour | Conforme | PASS |
 | 2026-11-01 | Vérificateur indépendant | Verdict sur les fichiers de résultats | PASS | PASS |
+| 2026-11-14 | GHCR réel : détection | « 1.0.1 available » sur une instance en 1.0.0 | `available: true`, programme de mise à jour `idle` | PASS |
+| 2026-11-14 | GHCR réel : installation | 1.0.1 en service, healthy | `succeeded` en ~37 s, conteneur 1.0.1 healthy | PASS |
+| 2026-11-14 | GHCR réel : conservation | Réseaux, route Traefik, volume, session et données conservés | `default` + `web_network`, règle `Host`, volume `/data`, session encore valide, dessin témoin présent | PASS |
+| 2026-11-14 | GHCR réel : sauvegarde | Sauvegarde avant `pull` | `excalidraw-20261114-203131-before-update.sqlite` | PASS |
+| 2026-11-14 | Accès public | HTTPS valide | 200, certificat Let's Encrypt valide | PASS |
 
 ## Journal de session
 
@@ -175,4 +183,10 @@ Passer de `v1.0.0` à la version suivante sur les images réelles de GHCR, depui
 - ✅ Fait : cadrage, plan, étapes 1 à 7, tests locaux de bout en bout, une PR par lot.
 - 🔄 En cours : revue et merge des trois PR par l'utilisateur.
 - 📋 Prochain : poser `v1.0.0` juste après le merge du lot 1, puis une version suivante pour le contrôle réel sur GHCR, avec l'accord de l'utilisateur.
+- 🚧 Blocages : aucun.
+
+### Session 2026-11-14
+
+- ✅ Fait : déploiement sur vps-ovh-apps (`excalidraw.myhomerack.fr`), contrôle réel de 1.0.0 vers 1.0.1 depuis GHCR, clôture du plan.
+- 📋 Prochain : aucun.
 - 🚧 Blocages : aucun.
