@@ -138,6 +138,17 @@ Pendant l'installation, les personnes connectées voient un bandeau, puis une in
 
 Le service lui-même ne se met pas à jour depuis l'application : `docker compose pull` et `docker compose up -d` s'en chargent. Une instance dont l'image date d'avant les versions numérotées doit aussi passer par ces commandes une première fois.
 
+Comme il détient le socket Docker, épinglez son image par digest dans le `.env` : un tag (`latest` compris) peut être republié, et qui le republie obtient la machine au prochain `docker compose pull`. `UPDATER_IMAGE` choisit l'image du service ; `UPDATE_IMAGE`, celle de l'application qu'il installe.
+
+```bash
+# digest de la version publiée à épingler
+docker buildx imagetools inspect ghcr.io/exe64/excalidraw-unchained:X.Y.Z | grep -m1 Digest
+# puis, dans .env :
+UPDATER_IMAGE=ghcr.io/exe64/excalidraw-unchained:X.Y.Z@sha256:<digest>
+```
+
+Pour passer le service à une version plus récente, remplacez la valeur puis lancez `docker compose up -d updater`.
+
 ## Gestion des utilisateurs
 
 Les comptes et le mode d'inscription se gèrent depuis l'application (menu ☰ > **Administration**, voir [Administrer](#administrer)). Par défaut, les inscriptions sont fermées. La ligne de commande reste disponible, par exemple pour dépanner :
