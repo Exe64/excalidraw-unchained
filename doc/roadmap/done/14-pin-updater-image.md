@@ -5,9 +5,7 @@ plan:
   link: https://github.com/Exe64/excalidraw-unchained/blob/main/doc/roadmap/done/14-pin-updater-image.md
 status: done
 date: 2026-12-15
-description: >
-  Permettre d'épingler l'image du service updater (UPDATER_IMAGE) et recommander
-  l'épinglage par digest dans le README.
+description: "Permettre d'épingler l'image du service updater (UPDATER_IMAGE) et recommander l'épinglage par digest dans le README."
 priority: medium
 complexity: XS
 intent: null
@@ -20,9 +18,7 @@ issue:
 
 ## Objectif
 
-Le service `updater` détient le socket Docker et tournait sur `latest` : qui publie
-une image `latest` obtient la machine au prochain `docker compose pull`. Permettre
-de l'épingler, sans rien changer pour les installations existantes.
+Le service `updater` détient le socket Docker et tournait sur `latest` : qui publie une image `latest` obtient la machine au prochain `docker compose pull`. Permettre de l'épingler, sans rien changer pour les installations existantes.
 
 ## Périmètre
 
@@ -45,7 +41,7 @@ de l'épingler, sans rien changer pour les installations existantes.
 ## Tests
 
 | Date | Test | Attendu | Observé | Verdict |
-|------|------|---------|---------|---------|
+| --- | --- | --- | --- | --- |
 | 2026-12-15 | T1 — Compose par défaut | `docker compose config -q` sans erreur ; updater sur `latest` | Aucune erreur ; image par défaut inchangée | ✅ |
 | 2026-12-15 | T2 — Variable | `UPDATER_IMAGE=x/y:z@sha256:abc COMPOSE_PROFILES=updater docker compose config` : l'updater prend la valeur, l'application non | updater `x/y:z@sha256:abc`, application `…:latest` | ✅ |
 | 2026-12-15 | T3 — En production | vps-ovh-apps : updater sur `1.0.1@sha256:140b1eeb…`, `GET /status` sans jeton = 401 | Constaté par le plan #30 d'infra-vps (Compose local, même effet) | ✅ |
